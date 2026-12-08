@@ -1,0 +1,28 @@
+name: CI de Redes e Seguranca (NetDevOps)
+
+on:
+  pull_request:
+    branches: ["Default"]
+  
+jobs:
+  auditoria-infraestrutura:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. Baixar codigo do repositorio
+        uses: actions/checkout@v4
+        
+      - name: 2. Configurar Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+          
+      - name: 3. Validar formatacao do codigo (Lint)
+        run: terraform fmt -check
+        
+      - name: 4. Auditoria de Seguranca com Trivy (SAST)
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'config'
+          scan-ref: '.'
+          severity: 'HIGH,CRITICAL'
+          exit-code: '1'
